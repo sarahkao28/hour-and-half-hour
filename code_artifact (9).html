@@ -1,0 +1,2873 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🐢 龜兔賽跑看時鐘 🐇</title>
+  <style>
+    :root {
+      --bg-cream: #FFF7E2;
+      --bg-dot: #F3E2B8;
+      --card-white: #FFFFFF;
+      --card-peach: #FDE8CD;
+      --ink: #3D2B1F;
+      --ink-soft: #6B5344;
+      --wood-outer: #C87236;
+      --wood-inner: #F4A261;
+      --coral: #E76F51;
+      --coral-dark: #D4583B;
+      --emerald: #2A9D8F;
+      --emerald-soft: #D6F5F0;
+      --red: #DC2626;
+      --red-soft: #FFE3E6;
+      --blue: #2563EB;
+      --blue-soft: #DBEAFE;
+      --gold: #F59E0B;
+      --gold-soft: #FEF3C7;
+      --radius: 20px;
+      --border: 3px solid var(--ink);
+      --shadow: 0 4px 0 var(--ink);
+      --shadow-sm: 0 3px 0 var(--ink);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(var(--bg-dot) 3.5px, transparent 3.5px);
+      background-size: 26px 26px;
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ==================== 按鈕與卡片共用樣式 ==================== */
+    .pop-card {
+      background: var(--card-white);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .pop-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      font-size: 16px;
+      font-weight: 800;
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--card-white);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .pop-btn:hover {
+      filter: brightness(0.98);
+    }
+
+    .pop-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 var(--ink);
+    }
+
+    .pop-btn.btn-coral {
+      background: var(--coral);
+      color: #FFFFFF;
+    }
+
+    .pop-btn.btn-emerald {
+      background: var(--emerald);
+      color: #FFFFFF;
+    }
+
+    .pop-btn.btn-peach {
+      background: var(--card-peach);
+      color: var(--ink);
+    }
+
+    .pop-btn.btn-gold {
+      background: var(--gold);
+      color: #FFFFFF;
+    }
+
+    .pop-btn.btn-blue {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .pop-btn.btn-red {
+      background: var(--red);
+      color: #FFFFFF;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== 頂部導覽列 ==================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 12px 14px 6px;
+      background: linear-gradient(180deg, rgba(255, 247, 226, 0.96) 75%, rgba(255, 247, 226, 0));
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      background: var(--card-white);
+      border: 3.5px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-cream);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px;
+    }
+
+    .nav-tab {
+      padding: 8px 16px;
+      font-size: 15px;
+      border-radius: 999px;
+      border: 2.5px solid transparent;
+      box-shadow: none;
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .nav-tab.active {
+      background: var(--coral);
+      color: #FFFFFF;
+      border-color: var(--ink);
+      box-shadow: 0 2.5px 0 var(--ink);
+    }
+
+    .nav-tab:active {
+      transform: translateY(1px);
+    }
+
+    .tool-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-left: 10px;
+      border-left: 2.5px dashed var(--bg-dot);
+    }
+
+    @media (max-width: 960px) {
+      .header-inner {
+        justify-content: center;
+      }
+      .tool-bar {
+        padding-left: 0;
+        border-left: none;
+      }
+    }
+
+    .tool-btn {
+      padding: 8px 12px;
+      font-size: 14px;
+      border-radius: 12px;
+      position: relative;
+    }
+
+    .badge-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 900;
+      border: 2px solid var(--ink);
+      margin-left: 2px;
+    }
+
+    /* ==================== 白板筆工具列與畫布 ==================== */
+    #whiteboard-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 35;
+      pointer-events: none;
+      touch-action: none;
+    }
+
+    #whiteboard-canvas.drawing-active {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    .pen-toolbar {
+      max-width: 1180px;
+      margin: 10px auto 0;
+      padding: 8px 14px;
+      background: var(--card-peach);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 45;
+    }
+
+    .pen-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pen-color-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid var(--ink);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .pen-color-dot.active {
+      transform: scale(1.2);
+      box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px var(--ink);
+    }
+
+    /* ==================== 主內容容器 ==================== */
+    main {
+      max-width: 1140px;
+      margin: 18px auto 40px;
+      padding: 0 14px;
+    }
+
+    /* 星星進度列（在練習區正上方） */
+    .stars-bar-wrap {
+      margin-bottom: 16px;
+      padding: 12px 18px;
+      background: var(--card-peach);
+      border: var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stars-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .star-item {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      transition: transform 0.25s ease;
+    }
+
+    .star-item.done {
+      background: var(--gold-soft);
+      transform: scale(1.1);
+    }
+
+    .star-item.current {
+      background: var(--coral);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px var(--coral);
+    }
+
+    .round-badge {
+      font-size: 16px;
+      font-weight: 900;
+      background: #FFFFFF;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+    }
+
+    /* 雙欄主版面（左時鐘＋提示卡 / 右操作面板） */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .stage-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .clock-panel {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .clock-svg-box {
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 側邊龜兔視覺提示卡 */
+    .cue-card {
+      width: 100%;
+      background: var(--card-peach);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cue-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-around;
+      gap: 10px;
+    }
+
+    .cue-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFFFFF;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink);
+      flex: 1 1 180px;
+    }
+
+    .cue-chant {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      background: #FFFFFF;
+      border: 2.5px dashed var(--ink);
+      border-radius: 12px;
+      padding: 6px 10px;
+      color: var(--ink);
+    }
+
+    /* 右側控制 / 作答面板 */
+    .control-panel {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==================== 模式 1：看時鐘跑跑 ==================== */
+    .live-time-box {
+      background: var(--card-peach);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+
+    .live-chinese {
+      font-size: 52px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.15;
+      letter-spacing: 1px;
+    }
+
+    .live-digital {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--coral-dark);
+      margin-top: 8px;
+      display: inline-block;
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 16px;
+    }
+
+    .demo-controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .demo-controls-grid .pop-btn {
+      padding: 14px 12px;
+      font-size: 17px;
+    }
+
+    .speed-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .speed-row .pop-btn {
+      flex: 1;
+    }
+
+    /* ==================== 模式 2：時鐘圖鑑 ==================== */
+    .gallery-subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .gallery-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .mini-clock-card {
+      background: #FFFFFF;
+      border: var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-sm);
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .mini-clock-card:hover {
+      transform: translateY(-3px);
+      background: #FFFDF7;
+    }
+
+    .mini-clock-label {
+      margin-top: 8px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .mini-clock-sub {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    /* 半點變身比較 */
+    .morph-box {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hour-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .hour-pill {
+      min-width: 48px;
+      padding: 8px 10px;
+      font-size: 17px;
+    }
+
+    .morph-main-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--bg-cream);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .morph-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 720px) {
+      .morph-steps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .morph-step-card {
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .morph-step-card:hover {
+      background: #FFFDF7;
+    }
+
+    .morph-step-card.active-lit {
+      background: var(--gold-soft);
+      border-color: var(--coral);
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: 0 0 0 4px rgba(231, 111, 81, 0.35), 0 6px 0 var(--ink);
+    }
+
+    .morph-step-badge {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 3px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--card-peach);
+      margin-bottom: 8px;
+    }
+
+    .morph-step-card.active-lit .morph-step-badge {
+      background: var(--coral);
+      color: #FFFFFF;
+    }
+
+    /* ==================== 模式 3：看圖填填看 ==================== */
+    .quiz-prompt {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .answer-display-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 12px 10px;
+      background: var(--card-peach);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+    }
+
+    .blank-box {
+      min-width: 124px;
+      height: 76px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      font-weight: 900;
+      color: #B59E8C;
+      background: #FFFFFF;
+      border: 4px dashed var(--ink);
+      border-radius: 18px;
+      transition: all 0.2s ease;
+    }
+
+    .blank-box.filled {
+      color: var(--ink);
+      border-style: solid;
+      background: var(--gold-soft);
+    }
+
+    .blank-box.correct {
+      color: #14534B;
+      border-color: var(--emerald);
+      border-style: solid;
+      background: var(--emerald-soft);
+    }
+
+    .blank-box.wrong {
+      color: #FFFFFF;
+      border-color: var(--ink);
+      border-style: solid;
+      background: var(--coral);
+    }
+
+    .blank-unit {
+      font-size: 40px;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: 2px;
+    }
+
+    .mixed-min-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mixed-min-btn {
+      min-height: 56px;
+      font-size: 22px;
+      font-weight: 900;
+      border-radius: 16px;
+      background: #FFFFFF;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    .mixed-min-btn.selected {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .keypad-btn {
+      width: 100%;
+      min-height: 64px;
+      padding: 8px;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--ink);
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    .keypad-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 var(--ink);
+    }
+
+    .keypad-btn.selected {
+      background: var(--coral);
+      color: #FFFFFF;
+    }
+
+    .feedback-banner {
+      min-height: 54px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #FFFFFF;
+    }
+
+    .feedback-banner.ok {
+      background: var(--emerald-soft);
+      color: #14534B;
+    }
+
+    .feedback-banner.try {
+      background: var(--red-soft);
+      color: #991B1B;
+    }
+
+    .quiz-footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* ==================== 模式 4：撥撥看指針 ==================== */
+    .set-target-card {
+      background: var(--card-peach);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .set-target-cn {
+      font-size: 40px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .set-target-dig {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--coral-dark);
+      margin-top: 4px;
+    }
+
+    .step-indicator {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .step-pill {
+      padding: 12px;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      font-size: 16px;
+      font-weight: 900;
+      text-align: center;
+      background: #FFFFFF;
+      opacity: 0.65;
+    }
+
+    .step-pill.active-min {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      opacity: 1;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-pill.active-hour {
+      background: var(--red-soft);
+      border-color: var(--red);
+      opacity: 1;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-pill.done {
+      background: var(--emerald-soft);
+      opacity: 1;
+    }
+
+    /* ==================== 彈窗 Modal 與抽屜 ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 34, 30, 0.55);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-cream);
+      border: 4px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: 0 8px 0 var(--ink);
+      padding: 22px;
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 3px dashed var(--ink);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .setting-section {
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .setting-label {
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 2px dotted #E5D5C0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      accent-color: var(--coral);
+      cursor: pointer;
+    }
+
+    /* 錯題列表 */
+    .mistake-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+    }
+
+    .mistake-item {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mistake-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--red-soft);
+      color: var(--red);
+      border: 2px solid var(--ink);
+      margin-left: 6px;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      pointer-events: none;
+    }
+
+    /* 動畫 */
+    @keyframes pulseArc {
+      0%, 100% { opacity: 1; stroke-width: 7; }
+      50% { opacity: 0.35; stroke-width: 10; }
+    }
+
+    .arc-flash {
+      animation: pulseArc 0.7s infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .pop-in {
+      animation: popIn 0.25s ease-out;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 全螢幕透明白板畫布 -->
+  <canvas id="whiteboard-canvas"></canvas>
+
+  <!-- 頂部導覽列 -->
+  <header>
+    <div class="header-inner">
+      <nav class="nav-tabs" aria-label="教學模式">
+        <button class="pop-btn nav-tab active" data-mode="demo" onclick="switchMode('demo')">🎬 看時鐘跑跑</button>
+        <button class="pop-btn nav-tab" data-mode="gallery" onclick="switchMode('gallery')">📖 時鐘圖鑑</button>
+        <button class="pop-btn nav-tab" data-mode="quiz" onclick="switchMode('quiz')">✏️ 看圖填填看</button>
+        <button class="pop-btn nav-tab" data-mode="set" onclick="switchMode('set')">🖐️ 撥撥看指針</button>
+      </nav>
+
+      <div class="tool-bar">
+        <button id="btn-pen" class="pop-btn tool-btn btn-gold" onclick="togglePenToolbar()">🖍️ 白板筆</button>
+        <button class="pop-btn tool-btn btn-peach" onclick="openMistakeModal()">
+          📋 錯題 <span id="mistake-badge" class="badge-dot hidden">0</span>
+        </button>
+        <button id="btn-speech" class="pop-btn tool-btn btn-peach" onclick="toggleSpeech()">🔊 語音</button>
+        <button class="pop-btn tool-btn btn-coral" onclick="openSettingsModal()">⚙️ 設定</button>
+      </div>
+    </div>
+
+    <!-- 浮動白板筆工具列 -->
+    <div id="pen-toolbar" class="pen-toolbar hidden">
+      <div class="pen-group">
+        <strong style="font-size:15px;">🖍️ 白板畫記中：</strong>
+        <button class="pen-color-dot active" data-color="#E63946" style="background:#E63946;" onclick="setPenColor('#E63946')" title="櫻桃紅"></button>
+        <button class="pen-color-dot" data-color="#2563EB" style="background:#2563EB;" onclick="setPenColor('#2563EB')" title="皇家藍"></button>
+        <button class="pen-color-dot" data-color="#2A9D8F" style="background:#2A9D8F;" onclick="setPenColor('#2A9D8F')" title="翡翠綠"></button>
+        <button class="pen-color-dot" data-color="#2C221E" style="background:#2C221E;" onclick="setPenColor('#2C221E')" title="炭黑色"></button>
+        <button id="btn-pen-thin" class="pop-btn tool-btn" onclick="setPenSize(4)">細筆</button>
+        <button id="btn-pen-thick" class="pop-btn tool-btn btn-coral" onclick="setPenSize(9)">粗筆</button>
+      </div>
+      <div class="pen-group">
+        <button class="pop-btn tool-btn" onclick="undoPen()">↩️ 復原</button>
+        <button class="pop-btn tool-btn" onclick="clearPen()">🗑️ 清除</button>
+        <button class="pop-btn tool-btn btn-emerald" onclick="finishPenMode()">✅ 完成畫記</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 練習模式頂部星星進度列（模式 3 & 4 顯示） -->
+    <div id="stars-bar" class="stars-bar-wrap hidden">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span style="font-size:18px; font-weight:900;">⭐ 闖關進度：</span>
+        <div id="stars-list" class="stars-list"></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span id="practice-tag" class="round-badge hidden" style="background:var(--red-soft); color:var(--red);">🎯 錯題特訓中</span>
+        <span id="round-counter" class="round-badge">第 1 / 5 題</span>
+      </div>
+    </div>
+
+    <!-- ==================== 主雙欄區域（模式 1、3、4 共用左鐘） ==================== -->
+    <div id="main-stage" class="stage-grid">
+      <!-- 左側：大型互動時鐘 + 視覺提示卡 -->
+      <section class="pop-card clock-panel">
+        <div class="clock-svg-box">
+          <svg id="main-clock-svg" viewBox="0 0 460 460" style="width:100%; height:100%; overflow:visible;">
+            <defs>
+              <marker id="outer-cw-arrow" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+                <path d="M 1 1.5 L 10.5 6 L 1 10.5 Z" fill="#C87236" />
+              </marker>
+              <marker id="red-arc-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 9.5 5 L 0 9 Z" fill="#E63946" />
+              </marker>
+            </defs>
+
+            <!-- 模式 1 專屬：半徑 212 外圍順時鐘大箭頭（完全不重疊外框與 00/30） -->
+            <g id="demo-outer-arrows">
+              <path d="M 302.5 30.8 A 212 212 0 0 1 431.6 164.5" fill="none" stroke="#C87236" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="10 9" marker-end="url(#outer-cw-arrow)" />
+              <path d="M 431.6 295.5 A 212 212 0 0 1 302.5 429.2" fill="none" stroke="#C87236" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="10 9" marker-end="url(#outer-cw-arrow)" />
+              <path d="M 157.5 429.2 A 212 212 0 0 1 28.4 295.5" fill="none" stroke="#C87236" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="10 9" marker-end="url(#outer-cw-arrow)" />
+              <path d="M 28.4 164.5 A 212 212 0 0 1 157.5 30.8" fill="none" stroke="#C87236" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="10 9" marker-end="url(#outer-cw-arrow)" />
+            </g>
+
+            <!-- 焦糖木質雙層立體時鐘外框 -->
+            <circle cx="230" cy="236" r="146" fill="#2C221E" />
+            <circle cx="230" cy="230" r="146" fill="#C87236" stroke="#2C221E" stroke-width="4.5" />
+            <circle cx="230" cy="230" r="136" fill="#F4A261" stroke="#2C221E" stroke-width="2.5" />
+            <circle cx="230" cy="230" r="127" fill="#FFFFFF" stroke="#2C221E" stroke-width="3.5" />
+
+            <!-- 外圈 00 / 30 提示標籤 -->
+            <g id="outer-00-30">
+              <g transform="translate(230, 56)">
+                <rect x="-27" y="-15" width="54" height="30" rx="15" fill="#2563EB" stroke="#2C221E" stroke-width="2.8" />
+                <text x="0" y="6.5" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="900">00</text>
+              </g>
+              <g transform="translate(230, 404)">
+                <rect x="-27" y="-15" width="54" height="30" rx="15" fill="#2563EB" stroke="#2C221E" stroke-width="2.8" />
+                <text x="0" y="6.5" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="900">30</text>
+              </g>
+            </g>
+
+            <!-- 刻度與 1~12 數字 -->
+            <g id="clock-ticks"></g>
+            <g id="clock-numbers"></g>
+
+            <!-- 填填看紅/藍焦點圈 -->
+            <g id="quiz-focus-layer"></g>
+
+            <!-- 半點順時鐘「還沒到」紅弧線 -->
+            <g id="half-arc-layer" class="hidden">
+              <line id="hour-ext-line" x1="230" y1="230" x2="230" y2="115" stroke="#FCA5A5" stroke-width="5" stroke-dasharray="6 5" stroke-linecap="round" />
+              <path id="half-cw-arc" d="" fill="none" stroke="#E63946" stroke-width="6.5" stroke-dasharray="7 5" stroke-linecap="round" marker-end="url(#red-arc-arrow)" />
+            </g>
+
+            <!-- 撥撥看指針可點擊熱區 -->
+            <g id="set-hotspots-layer"></g>
+
+            <!-- 紅短針（時針・無字無圖） -->
+            <g id="hour-hand" transform="rotate(0 230 230)">
+              <path d="M 221 243 L 221 171 L 230 151 L 239 171 L 239 243 Q 230 249 221 243 Z"
+                    fill="#E63946" stroke="#2C221E" stroke-width="3" stroke-linejoin="round" />
+            </g>
+
+            <!-- 藍長針（分針・無字無圖） -->
+            <g id="minute-hand" transform="rotate(0 230 230)">
+              <path d="M 225 247 L 225 132 L 230 113 L 235 132 L 235 247 Q 230 251 225 247 Z"
+                    fill="#2563EB" stroke="#2C221E" stroke-width="2.6" stroke-linejoin="round" />
+            </g>
+
+            <!-- 中心鉚釘 -->
+            <circle cx="230" cy="230" r="11" fill="#F59E0B" stroke="#2C221E" stroke-width="3.2" />
+            <circle cx="230" cy="230" r="4.5" fill="#FFFFFF" />
+          </svg>
+        </div>
+
+        <!-- 龜兔視覺提示卡 -->
+        <div id="side-legend-card" class="pop-card cue-card">
+          <div class="cue-row">
+            <div class="cue-item">
+              <!-- 原創微笑綠烏龜 SVG -->
+              <svg viewBox="0 0 64 64" style="width:42px; height:42px; flex-shrink:0;">
+                <ellipse cx="20" cy="46" rx="5.5" ry="4" fill="#4ADE80" stroke="#2C221E" stroke-width="2.2"/>
+                <ellipse cx="36" cy="46" rx="5.5" ry="4" fill="#4ADE80" stroke="#2C221E" stroke-width="2.2"/>
+                <path d="M 11 42 C 11 21, 44 21, 44 42 Z" fill="#16A34A" stroke="#2C221E" stroke-width="2.5"/>
+                <path d="M 18 42 C 18 29, 37 29, 37 42 Z" fill="#4ADE80" stroke="#2C221E" stroke-width="2"/>
+                <circle cx="50" cy="35" r="8.5" fill="#4ADE80" stroke="#2C221E" stroke-width="2.4"/>
+                <circle cx="52.5" cy="33" r="1.9" fill="#2C221E"/>
+                <path d="M 48 37.5 Q 51 40 54 37.5" fill="none" stroke="#2C221E" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <div style="font-size:14px; font-weight:900; line-height:1.35;">
+                <div style="color:var(--red); font-size:15px;">紅短針 ＝ 時（慢慢走）</div>
+                <div>烏龜看「幾點」</div>
+              </div>
+            </div>
+
+            <div class="cue-item">
+              <!-- 原創四腳跳躍小白兔 SVG -->
+              <svg viewBox="0 0 64 64" style="width:42px; height:42px; flex-shrink:0;">
+                <circle cx="14" cy="36" r="4.5" fill="#FFFFFF" stroke="#2C221E" stroke-width="2.2"/>
+                <ellipse cx="30" cy="39" rx="14" ry="10" fill="#FFFFFF" stroke="#2C221E" stroke-width="2.4"/>
+                <ellipse cx="21" cy="48" rx="5.5" ry="3.2" fill="#FFFFFF" stroke="#2C221E" stroke-width="2.2"/>
+                <ellipse cx="29" cy="49" rx="5" ry="3" fill="#FFFFFF" stroke="#2C221E" stroke-width="2.2"/>
+                <ellipse cx="40" cy="48" rx="4.5" ry="3" fill="#FFFFFF" stroke="#2C221E" stroke-width="2.2"/>
+                <ellipse cx="46" cy="46" rx="4" ry="2.8" fill="#FFFFFF" stroke="#2C221E" stroke-width="2.2"/>
+                <ellipse cx="39" cy="15" rx="3.8" ry="10" transform="rotate(-12 39 15)" fill="#FFFFFF" stroke="#2C221E" stroke-width="2.2"/>
+                <ellipse cx="46" cy="16" rx="3.8" ry="10" transform="rotate(8 46 16)" fill="#FFFFFF" stroke="#2C221E" stroke-width="2.2"/>
+                <ellipse cx="46" cy="16" rx="1.7" ry="6" transform="rotate(8 46 16)" fill="#F4A261"/>
+                <circle cx="45" cy="31" r="10.5" fill="#FFFFFF" stroke="#2C221E" stroke-width="2.4"/>
+                <circle cx="48.5" cy="29.5" r="1.9" fill="#2C221E"/>
+                <circle cx="54" cy="32" r="2" fill="#E76F51"/>
+              </svg>
+              <div style="font-size:14px; font-weight:900; line-height:1.35;">
+                <div style="color:var(--blue); font-size:15px;">藍長針 ＝ 分（跑很快）</div>
+                <div>兔子看「鐘／半」</div>
+              </div>
+            </div>
+          </div>
+          <div class="cue-chant">💡 口訣：兔子指 12 ＝ 幾點鐘，兔子指 6 ＝ 幾點半！</div>
+        </div>
+      </section>
+
+      <!-- 右側面板 A：模式 1 看時鐘跑跑 -->
+      <section id="panel-demo" class="pop-card control-panel">
+        <h2 class="panel-title">🎬 看時鐘順時鐘跑跑</h2>
+        <div class="live-time-box">
+          <div id="demo-chinese" class="live-chinese">12 點鐘</div>
+          <div id="demo-digital" class="live-digital">12:00</div>
+        </div>
+
+        <div>
+          <div style="font-size:15px; font-weight:900; margin-bottom:8px;">連續播放速度：</div>
+          <div class="speed-row">
+            <button id="btn-speed-slow" class="pop-btn btn-coral" onclick="setDemoSpeed(12000)">🐢 超慢速 (1小時12秒)</button>
+            <button id="btn-speed-med" class="pop-btn" onclick="setDemoSpeed(6000)">🐇 慢速 (1小時6秒)</button>
+          </div>
+        </div>
+
+        <div class="demo-controls-grid">
+          <button id="btn-demo-play" class="pop-btn btn-emerald" onclick="toggleDemoPlay()">▶️ 開始跑</button>
+          <button class="pop-btn btn-peach" onclick="stepDemo(30)">⏩ 走半圈 (+30分)</button>
+          <button class="pop-btn btn-peach" onclick="stepDemo(60)">🔄 走一圈 (+60分)</button>
+          <button class="pop-btn" onclick="resetDemo()">⏮️ 重設 12點鐘</button>
+        </div>
+      </section>
+
+      <!-- 右側面板 B：模式 3 看圖填填看 -->
+      <section id="panel-quiz" class="pop-card control-panel hidden">
+        <h2 class="quiz-prompt">✏️ 看圖填填看，現在是幾點？</h2>
+
+        <div class="answer-display-row">
+          <div id="quiz-blank-hour" class="blank-box">?</div>
+          <span id="quiz-unit-text" class="blank-unit">點鐘</span>
+        </div>
+
+        <!-- 混合模式才顯示：選擇 點鐘 / 點半 -->
+        <div id="quiz-mixed-min-row" class="mixed-min-row hidden">
+          <button id="btn-min-00" class="pop-btn mixed-min-btn" onclick="selectQuizMin(0)">點鐘 (00)</button>
+          <button id="btn-min-30" class="pop-btn mixed-min-btn" onclick="selectQuizMin(30)">點半 (30)</button>
+        </div>
+
+        <!-- 1 ~ 12 大數字鍵盤 -->
+        <div id="quiz-keypad" class="keypad-grid"></div>
+
+        <!-- 回饋提示區 -->
+        <div id="quiz-feedback" class="feedback-banner">請點選上面的數字回答喔！</div>
+
+        <div class="quiz-footer-row">
+          <button class="pop-btn btn-peach" onclick="speakCurrentQuiz()">🔊 再聽</button>
+          <div style="display:flex; gap:8px;">
+            <button id="btn-quiz-prev" class="pop-btn" onclick="prevQuizQuestion()">◀ 上題</button>
+            <button id="btn-quiz-next" class="pop-btn btn-emerald" onclick="nextQuizQuestion()">下題 ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右側面板 C：模式 4 撥撥看指針 -->
+      <section id="panel-set" class="pop-card control-panel hidden">
+        <h2 class="panel-title">🖐️ 撥撥看指針</h2>
+
+        <div class="set-target-card">
+          <div style="font-size:16px; font-weight:900; color:var(--ink-soft);">請撥出這個時間：</div>
+          <div id="set-target-cn" class="set-target-cn">8 點鐘</div>
+          <div id="set-target-dig" class="set-target-dig">8:00</div>
+        </div>
+
+        <div class="step-indicator">
+          <div id="step-pill-1" class="step-pill active-min">① 先點藍長針（分）</div>
+          <div id="step-pill-2" class="step-pill">② 再點紅短針（時）</div>
+        </div>
+
+        <div id="set-feedback" class="feedback-banner">請在左邊時鐘上，點選藍長針要指的地方！</div>
+
+        <div class="quiz-footer-row">
+          <button class="pop-btn btn-peach" onclick="speakCurrentSet()">🔊 再聽</button>
+          <div style="display:flex; gap:8px;">
+            <button class="pop-btn" onclick="resetCurrentSetHands()">🔄 重撥這題</button>
+            <button id="btn-set-next" class="pop-btn btn-emerald" onclick="nextSetQuestion()">下題 ▶</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 模式 2：時鐘圖鑑（全寬） ==================== -->
+    <section id="section-gallery" class="hidden">
+      <div class="gallery-subtabs">
+        <button id="gtab-whole" class="pop-btn btn-coral" onclick="switchGalleryTab('whole')">🕛 整點鐘 (1~12點鐘)</button>
+        <button id="gtab-half" class="pop-btn" onclick="switchGalleryTab('half')">🕧 半點鐘 (1~12點半)</button>
+        <button id="gtab-morph" class="pop-btn" onclick="switchGalleryTab('morph')">✨ 半點變身比較</button>
+      </div>
+
+      <!-- 12 個小鐘網格 -->
+      <div id="gallery-grid" class="gallery-grid"></div>
+
+      <!-- 半點變身比較區 -->
+      <div id="gallery-morph" class="pop-card morph-box hidden">
+        <div style="text-align:center;">
+          <h2 style="margin:0 0 10px; font-size:22px; font-weight:900;">✨ 選擇一個時間，看紅烏龜怎麼慢慢走！</h2>
+          <div id="morph-hour-pills" class="hour-pills"></div>
+        </div>
+
+        <!-- 上方：大型主要動畫時鐘 -->
+        <div class="morph-main-stage">
+          <div style="width:100%; max-width:270px; margin:0 auto;">
+            <svg id="morph-clock-svg" viewBox="0 0 240 240" style="width:100%; height:auto; display:block;">
+              <defs>
+                <marker id="morph-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9.5 5 L 0 9 Z" fill="#DC2626" />
+                </marker>
+              </defs>
+              <circle cx="120" cy="120" r="110" fill="#C87236" stroke="#3D2B1F" stroke-width="4" />
+              <circle cx="120" cy="120" r="102" fill="#F4A261" stroke="#3D2B1F" stroke-width="2" />
+              <circle cx="120" cy="120" r="95" fill="#FFFFFF" stroke="#3D2B1F" stroke-width="3" />
+              <g id="morph-ticks"></g>
+              <g id="morph-nums"></g>
+              <path id="morph-arc" d="" fill="none" stroke="#DC2626" stroke-width="5.5" stroke-dasharray="5 4" stroke-linecap="round" marker-end="url(#morph-arrow)" class="hidden" />
+              <g id="morph-hour-hand" transform="rotate(90 120 120)">
+                <path d="M 114 128 L 114 74 L 120 60 L 126 74 L 126 128 Z" fill="#DC2626" stroke="#3D2B1F" stroke-width="2.2" stroke-linejoin="round" />
+              </g>
+              <g id="morph-min-hand" transform="rotate(0 120 120)">
+                <path d="M 116.5 130 L 116.5 46 L 120 34 L 123.5 46 L 123.5 130 Z" fill="#2563EB" stroke="#3D2B1F" stroke-width="2.2" stroke-linejoin="round" />
+              </g>
+              <circle cx="120" cy="120" r="7.5" fill="#F59E0B" stroke="#3D2B1F" stroke-width="2.5" />
+            </svg>
+          </div>
+          <div id="morph-status-text" style="font-size:30px; font-weight:900; margin:10px 0 6px; min-height:40px; color:var(--ink);">3 點鐘</div>
+          <button id="btn-play-morph" class="pop-btn btn-emerald" style="font-size:18px; padding:12px 24px;" onclick="playMorphAnimation()">▶️ 播放變身動畫</button>
+        </div>
+
+        <!-- 下方：並排保留 1、2、3 步驟小鐘（會跟著上方動畫跳轉亮燈） -->
+        <div class="morph-steps-grid">
+          <div id="morph-step-1" class="morph-step-card active-lit" onclick="jumpMorphStep(1)">
+            <div class="morph-step-badge">① 原本整點</div>
+            <div id="morph-card-1"></div>
+          </div>
+          <div id="morph-step-2" class="morph-step-card" onclick="jumpMorphStep(2)">
+            <div class="morph-step-badge">② 走到一半（半點）</div>
+            <div id="morph-card-2"></div>
+          </div>
+          <div id="morph-step-3" class="morph-step-card" onclick="jumpMorphStep(3)">
+            <div class="morph-step-badge">③ 下一個整點</div>
+            <div id="morph-card-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 燈箱：圖鑑放大檢視 ==================== -->
+  <div id="modal-zoom" class="modal-backdrop hidden" onclick="if(event.target===this) closeZoomModal()">
+    <div class="modal-box pop-in" style="max-width:440px; text-align:center;">
+      <div class="modal-header">
+        <h3 id="zoom-title" class="modal-title">3 點鐘</h3>
+        <button class="pop-btn tool-btn" onclick="closeZoomModal()">✖ 關閉</button>
+      </div>
+      <div id="zoom-svg-wrap" style="width:100%; max-width:300px; margin:0 auto;"></div>
+      <div id="zoom-sub" style="font-size:26px; font-weight:900; color:var(--coral-dark); margin:10px 0;">3:00</div>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:12px;">
+        <button class="pop-btn" onclick="stepZoom(-1)">◀ 上一個</button>
+        <button class="pop-btn btn-peach" onclick="speakZoom()">🔊 唸給我聽</button>
+        <button class="pop-btn" onclick="stepZoom(1)">下一個 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：老師設定 ==================== -->
+  <div id="modal-settings" class="modal-backdrop hidden" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="modal-box pop-in">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ 老師教學設定</h3>
+        <button class="pop-btn tool-btn" onclick="closeSettingsModal()">✖ 完成</button>
+      </div>
+
+      <div class="setting-section">
+        <span class="setting-label">⚡ 快速一鍵模式</span>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button class="pop-btn btn-emerald" style="font-size:14px; white-space:normal;" onclick="applyPreset('teach')">✨ 開啟全部提示<br>（教學期）</button>
+          <button class="pop-btn btn-coral" style="font-size:14px; white-space:normal;" onclick="applyPreset('assess')">🚫 關閉全部提示<br>（純評量無提示）</button>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <span class="setting-label">📚 題型選擇</span>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button id="qtype-whole" class="pop-btn tool-btn" onclick="setQuestionType('whole')">純整點</button>
+          <button id="qtype-half" class="pop-btn tool-btn" onclick="setQuestionType('half')">純半點</button>
+          <button id="qtype-mixed" class="pop-btn tool-btn" onclick="setQuestionType('mixed')">整點半點混合</button>
+          <button id="qtype-boss" class="pop-btn tool-btn" onclick="setQuestionType('boss')">魔王專區 (12:00/12:30/6:30)</button>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <span class="setting-label">🔢 每回合題數</span>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+          <button id="qlen-5" class="pop-btn tool-btn" onclick="setRoundLength(5)">5 題</button>
+          <button id="qlen-8" class="pop-btn tool-btn" onclick="setRoundLength(8)">8 題</button>
+          <button id="qlen-10" class="pop-btn tool-btn" onclick="setRoundLength(10)">10 題</button>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <span class="setting-label">🧩 視覺提示鷹架開關</span>
+        <label class="toggle-row">
+          <span>1. 顯示外圈 00 / 30 提示</span>
+          <input type="checkbox" id="chk-outer" onchange="updateSetting('showOuterLabels', this.checked)">
+        </label>
+        <label class="toggle-row">
+          <span>2. 顯示半點「還沒到」順時鐘弧線</span>
+          <input type="checkbox" id="chk-arc" onchange="updateSetting('showArc', this.checked)">
+        </label>
+        <label class="toggle-row">
+          <span>3. 顯示側邊「龜兔視覺提示卡」</span>
+          <input type="checkbox" id="chk-legend" onchange="updateSetting('showLegend', this.checked)">
+        </label>
+        <label class="toggle-row">
+          <span>4. 填填看：圈出要看的位置（紅藍焦點圈）</span>
+          <input type="checkbox" id="chk-focus" onchange="updateSetting('showQuizFocus', this.checked)">
+        </label>
+        <label class="toggle-row">
+          <span>5. 撥指針：藍針目標圈提示</span>
+          <input type="checkbox" id="chk-set-min" onchange="updateSetting('showSetMinHint', this.checked)">
+        </label>
+        <label class="toggle-row">
+          <span>6. 撥指針：紅針目標圈提示</span>
+          <input type="checkbox" id="chk-set-hour" onchange="updateSetting('showSetHourHint', this.checked)">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：錯題紀錄 ==================== -->
+  <div id="modal-mistakes" class="modal-backdrop hidden" onclick="if(event.target===this) closeMistakeModal()">
+    <div class="modal-box pop-in">
+      <div class="modal-header">
+        <h3 class="modal-title">📋 錯題紀錄（IEP 觀察用）</h3>
+        <button class="pop-btn tool-btn" onclick="closeMistakeModal()">✖ 關閉</button>
+      </div>
+
+      <div id="mistake-summary" style="background:var(--card-peach); border:2.5px solid var(--ink); border-radius:14px; padding:10px 14px; font-size:15px; font-weight:900; margin-bottom:12px;">
+        目前尚無錯題紀錄。
+      </div>
+
+      <div id="mistake-list" class="mistake-list"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="pop-btn tool-btn btn-coral" onclick="startMistakeDrill('quiz')">🎯 錯題特訓(填填看)</button>
+          <button class="pop-btn tool-btn btn-emerald" onclick="startMistakeDrill('set')">🎯 錯題特訓(撥指針)</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="pop-btn tool-btn btn-peach" onclick="copyMistakesForIEP()">📋 複製紀錄 (IEP/Notion)</button>
+          <button class="pop-btn tool-btn" onclick="clearAllMistakes()">🗑️ 清空</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：完成慶祝「老師，我完成了！」 ==================== -->
+  <div id="modal-celebrate" class="modal-backdrop hidden">
+    <div class="modal-box pop-in" style="max-width:480px; text-align:center;">
+      <div style="font-size:32px; font-weight:900; color:var(--coral-dark); margin-bottom:8px;">
+        🎉 老師，我完成了！ 🎉
+      </div>
+
+      <!-- 原創小學生高舉雙手開心 SVG -->
+      <svg viewBox="0 0 220 190" style="width:200px; height:172px; margin:4px auto; display:block;">
+        <!-- 閃亮星星 -->
+        <path d="M 32 38 L 36 26 L 40 38 L 52 42 L 40 46 L 36 58 L 32 46 L 20 42 Z" fill="#F59E0B" stroke="#2C221E" stroke-width="2"/>
+        <path d="M 184 32 L 187 22 L 190 32 L 200 35 L 190 38 L 187 48 L 184 38 L 174 35 Z" fill="#E76F51" stroke="#2C221E" stroke-width="2"/>
+        <circle cx="172" cy="76" r="5" fill="#2A9D8F"/>
+        <circle cx="46" cy="82" r="5" fill="#2563EB"/>
+
+        <!-- 高舉雙手 -->
+        <path d="M 78 122 Q 48 92 48 56" fill="none" stroke="#FDE2C4" stroke-width="16" stroke-linecap="round"/>
+        <path d="M 78 122 Q 48 92 48 56" fill="none" stroke="#2C221E" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="48" cy="52" r="10" fill="#FDE2C4" stroke="#2C221E" stroke-width="3"/>
+
+        <path d="M 142 122 Q 172 92 172 56" fill="none" stroke="#FDE2C4" stroke-width="16" stroke-linecap="round"/>
+        <path d="M 142 122 Q 172 92 172 56" fill="none" stroke="#2C221E" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="172" cy="52" r="10" fill="#FDE2C4" stroke="#2C221E" stroke-width="3"/>
+
+        <!-- 身體（可愛小學生上衣） -->
+        <path d="M 76 116 L 144 116 L 154 182 L 66 182 Z" fill="#2A9D8F" stroke="#2C221E" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M 96 116 L 110 134 L 124 116" fill="#FFFFFF" stroke="#2C221E" stroke-width="3" stroke-linejoin="round"/>
+
+        <!-- 頭部與頭髮 -->
+        <circle cx="110" cy="76" r="38" fill="#FDE2C4" stroke="#2C221E" stroke-width="3.5"/>
+        <path d="M 72 72 C 72 34, 148 34, 148 72 C 138 56, 122 52, 110 56 C 98 52, 82 56, 72 72 Z" fill="#2C221E"/>
+        <!-- 笑眼與開心嘴巴 -->
+        <path d="M 92 74 Q 98 67 104 74" fill="none" stroke="#2C221E" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M 116 74 Q 122 67 128 74" fill="none" stroke="#2C221E" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="88" cy="84" r="5" fill="#F4A261" opacity="0.65"/>
+        <circle cx="132" cy="84" r="5" fill="#F4A261" opacity="0.65"/>
+        <path d="M 98 88 Q 110 103 122 88 Z" fill="#E63946" stroke="#2C221E" stroke-width="2.5"/>
+      </svg>
+
+      <div id="celebrate-stats" style="background:var(--card-peach); border:3px solid var(--ink); border-radius:16px; padding:12px; font-size:18px; font-weight:900; margin-bottom:16px;">
+        完成 5 題！首次答對率：100%
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <button class="pop-btn btn-emerald" onclick="restartCurrentPractice()">🔄 再玩一輪</button>
+        <button id="btn-celebrate-drill" class="pop-btn btn-coral hidden" onclick="drillRoundMistakes()">🎯 練習本輪錯題</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 訊息 -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    /* ==================== 全域狀態與安全儲存 ==================== */
+    const STORAGE_KEY = 'tortoise_hare_clock_mistakes_v1';
+    let memoryMistakes = [];
+
+    function loadMistakes() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            memoryMistakes = parsed;
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return memoryMistakes;
+    }
+
+    function saveMistakes(list) {
+      memoryMistakes = list;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+      updateMistakeBadge();
+    }
+
+    const settings = {
+      speechEnabled: true,
+      questionType: 'whole', // 'whole' | 'half' | 'mixed' | 'boss'
+      roundLength: 5,
+      showOuterLabels: true,
+      showArc: true,
+      showLegend: true,
+      showQuizFocus: true,
+      showSetMinHint: true,
+      showSetHourHint: true
+    };
+
+    let currentMode = 'demo'; // 'demo' | 'gallery' | 'quiz' | 'set'
+    let galleryTab = 'whole'; // 'whole' | 'half' | 'morph'
+
+    // 模式 1：看時鐘跑跑狀態
+    let demoTotalMinutes = 0; // 0 = 12:00
+    let demoPlaying = false;
+    let demoMsPerHour = 12000; // 預設超慢速 1小時12秒
+    let demoLastTs = 0;
+    let demoRafId = null;
+    let demoStepRafId = null;
+
+    // 模式 2：圖鑑放大與變身動畫狀態
+    let zoomIndex = 0; // 0~11
+    let zoomIsHalf = false;
+    let morphHour = 3;
+    let morphPlaying = false;
+    let morphTimerId = null;
+    let morphRafId = null;
+
+    // 模式 3 & 4：練習回合狀態
+    let quizState = {
+      questions: [],
+      index: 0,
+      selectedHour: null,
+      selectedMin: null,
+      answeredCorrect: [],
+      hadWrong: [],
+      roundMistakes: [],
+      isDrill: false,
+      animatingWrong: false
+    };
+
+    let setState = {
+      questions: [],
+      index: 0,
+      step: 1, // 1 = 放藍分針, 2 = 放紅時針
+      placedMin: null,
+      placedHour: null,
+      answeredCorrect: [],
+      hadWrong: [],
+      roundMistakes: [],
+      isDrill: false
+    };
+
+    /* ==================== 語音與 Toast 工具 ==================== */
+    function speak(text) {
+      if (!settings.speechEnabled) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'zh-TW';
+          u.rate = 0.92;
+          u.pitch = 1.05;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSpeech() {
+      settings.speechEnabled = !settings.speechEnabled;
+      document.getElementById('btn-speech').textContent = settings.speechEnabled ? '🔊 語音' : '🔇 靜音';
+      showToast(settings.speechEnabled ? '🔊 已開啟語音朗讀' : '🔇 已關閉語音朗讀');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function formatTimeCN(h, m) {
+      return m === 30 ? `${h} 點半` : `${h} 點鐘`;
+    }
+
+    function formatTimeDig(h, m) {
+      return `${h}:${m === 30 ? '30' : '00'}`;
+    }
+
+    function nextHour(h) {
+      return h === 12 ? 1 : h + 1;
+    }
+
+    /* ==================== 繪製主時鐘刻度與數字 ==================== */
+    function initClockFaces() {
+      const ticksG = document.getElementById('clock-ticks');
+      const numsG = document.getElementById('clock-numbers');
+      let ticksHTML = '';
+      let numsHTML = '';
+
+      for (let i = 0; i < 60; i++) {
+        const angle = (i * 6 - 90) * Math.PI / 180;
+        const isHour = i % 5 === 0;
+        const r1 = isHour ? 113 : 118;
+        const r2 = 124;
+        const x1 = 230 + r1 * Math.cos(angle);
+        const y1 = 230 + r1 * Math.sin(angle);
+        const x2 = 230 + r2 * Math.cos(angle);
+        const y2 = 230 + r2 * Math.sin(angle);
+        ticksHTML += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#2C221E" stroke-width="${isHour ? 3.5 : 1.6}" stroke-linecap="round"/>`;
+      }
+
+      for (let h = 1; h <= 12; h++) {
+        const angle = (h * 30 - 90) * Math.PI / 180;
+        const r = 95;
+        const x = 230 + r * Math.cos(angle);
+        const y = 230 + r * Math.sin(angle) + 9;
+        numsHTML += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="26" font-weight="900" fill="#2C221E">${h}</text>`;
+      }
+
+      ticksG.innerHTML = ticksHTML;
+      numsG.innerHTML = numsHTML;
+
+      // 同時初始化「半點變身比較」中央鐘刻度與數字
+      const mTicks = document.getElementById('morph-ticks');
+      const mNums = document.getElementById('morph-nums');
+      let mt = '', mn = '';
+      for (let i = 0; i < 60; i++) {
+        const a = (i * 6 - 90) * Math.PI / 180;
+        const isH = i % 5 === 0;
+        const r1 = isH ? 84 : 88;
+        const r2 = 93;
+        mt += `<line x1="${(120 + r1 * Math.cos(a)).toFixed(1)}" y1="${(120 + r1 * Math.sin(a)).toFixed(1)}" x2="${(120 + r2 * Math.cos(a)).toFixed(1)}" y2="${(120 + r2 * Math.sin(a)).toFixed(1)}" stroke="#2C221E" stroke-width="${isH ? 2.8 : 1.2}"/>`;
+      }
+      for (let h = 1; h <= 12; h++) {
+        const a = (h * 30 - 90) * Math.PI / 180;
+        const r = 70;
+        mn += `<text x="${(120 + r * Math.cos(a)).toFixed(1)}" y="${(120 + r * Math.sin(a) + 6).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="900" fill="#2C221E">${h}</text>`;
+      }
+      mTicks.innerHTML = mt;
+      mNums.innerHTML = mn;
+    }
+
+    function setMainClockHands(hourDeg, minDeg) {
+      document.getElementById('hour-hand').setAttribute('transform', `rotate(${hourDeg} 230 230)`);
+      document.getElementById('minute-hand').setAttribute('transform', `rotate(${minDeg} 230 230)`);
+    }
+
+    function buildArcPath(cx, cy, r, startDeg, endDeg) {
+      const s = (startDeg - 90) * Math.PI / 180;
+      const e = (endDeg - 90) * Math.PI / 180;
+      const x1 = cx + r * Math.cos(s);
+      const y1 = cy + r * Math.sin(s);
+      const x2 = cx + r * Math.cos(e);
+      const y2 = cy + r * Math.sin(e);
+      return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    }
+
+    function updateHalfArcVisual(hour, isHalf, forceShow = false) {
+      const layer = document.getElementById('half-arc-layer');
+      const arcEl = document.getElementById('half-cw-arc');
+      const extLine = document.getElementById('hour-ext-line');
+
+      if (!isHalf || (!settings.showArc && !forceShow)) {
+        layer.classList.add('hidden');
+        arcEl.classList.remove('arc-flash');
+        return;
+      }
+
+      const startDeg = (hour % 12) * 30;
+      const endDeg = startDeg + 27;
+      arcEl.setAttribute('d', buildArcPath(230, 230, 108, startDeg, endDeg));
+
+      const midAngle = ((startDeg + 15) - 90) * Math.PI / 180;
+      extLine.setAttribute('x2', (230 + 114 * Math.cos(midAngle)).toFixed(1));
+      extLine.setAttribute('y2', (230 + 114 * Math.sin(midAngle)).toFixed(1));
+
+      layer.classList.remove('hidden');
+      if (forceShow) arcEl.classList.add('arc-flash');
+      else arcEl.classList.remove('arc-flash');
+    }
+
+    function applyScaffoldVisibility() {
+      document.getElementById('outer-00-30').classList.toggle('hidden', !settings.showOuterLabels);
+      document.getElementById('side-legend-card').classList.toggle('hidden', !settings.showLegend);
+      document.getElementById('demo-outer-arrows').classList.toggle('hidden', currentMode !== 'demo');
+
+      if (currentMode === 'quiz') renderCurrentQuiz();
+      if (currentMode === 'set') renderCurrentSet();
+      if (currentMode === 'gallery') renderGalleryContent();
+    }
+
+    /* ==================== 切換四大模式 ==================== */
+    function switchMode(mode) {
+      stopDemo();
+      stopMorphAnimation();
+      currentMode = mode;
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+
+      const isGallery = mode === 'gallery';
+      document.getElementById('main-stage').classList.toggle('hidden', isGallery);
+      document.getElementById('section-gallery').classList.toggle('hidden', !isGallery);
+      document.getElementById('stars-bar').classList.toggle('hidden', !(mode === 'quiz' || mode === 'set'));
+
+      document.getElementById('panel-demo').classList.toggle('hidden', mode !== 'demo');
+      document.getElementById('panel-quiz').classList.toggle('hidden', mode !== 'quiz');
+      document.getElementById('panel-set').classList.toggle('hidden', mode !== 'set');
+
+      document.getElementById('demo-outer-arrows').classList.toggle('hidden', mode !== 'demo');
+      document.getElementById('quiz-focus-layer').innerHTML = '';
+      document.getElementById('set-hotspots-layer').innerHTML = '';
+      document.getElementById('hour-hand').style.opacity = '1';
+      document.getElementById('minute-hand').style.opacity = '1';
+
+      if (mode === 'demo') {
+        renderDemoClock();
+      } else if (mode === 'gallery') {
+        renderGalleryContent();
+      } else if (mode === 'quiz') {
+        if (quizState.questions.length === 0) startQuizRound(false);
+        else renderCurrentQuiz();
+      } else if (mode === 'set') {
+        if (setState.questions.length === 0) startSetRound(false);
+        else renderCurrentSet();
+      }
+    }
+
+    /* ==================== 模式 1：看時鐘跑跑 ==================== */
+    function setDemoSpeed(ms) {
+      demoMsPerHour = ms;
+      document.getElementById('btn-speed-slow').classList.toggle('btn-coral', ms === 12000);
+      document.getElementById('btn-speed-med').classList.toggle('btn-coral', ms === 6000);
+    }
+
+    function renderDemoClock() {
+      const mins = ((demoTotalMinutes % 720) + 720) % 720;
+      const h24 = Math.floor(mins / 60);
+      const displayH = h24 === 0 ? 12 : h24;
+      const displayM = Math.floor(mins % 60);
+
+      const minDeg = (mins % 60) * 6;
+      const hourDeg = (mins / 60) * 30;
+      setMainClockHands(hourDeg, minDeg);
+
+      const mmStr = String(displayM).padStart(2, '0');
+      document.getElementById('demo-digital').textContent = `${displayH}:${mmStr}`;
+
+      if (displayM === 0) {
+        document.getElementById('demo-chinese').textContent = `${displayH} 點鐘`;
+      } else if (displayM === 30) {
+        document.getElementById('demo-chinese').textContent = `${displayH} 點半`;
+      } else {
+        document.getElementById('demo-chinese').textContent = `${displayH} 點 ${displayM} 分`;
+      }
+
+      updateHalfArcVisual(displayH, displayM >= 25 && displayM <= 35);
+    }
+
+    function demoLoop(ts) {
+      if (!demoPlaying) return;
+      if (!demoLastTs) demoLastTs = ts;
+      const dt = ts - demoLastTs;
+      demoLastTs = ts;
+      demoTotalMinutes += (dt / demoMsPerHour) * 60;
+      renderDemoClock();
+      demoRafId = requestAnimationFrame(demoLoop);
+    }
+
+    function toggleDemoPlay() {
+      demoPlaying = !demoPlaying;
+      const btn = document.getElementById('btn-demo-play');
+      if (demoPlaying) {
+        btn.textContent = '⏸️ 暫停';
+        btn.classList.remove('btn-emerald');
+        btn.classList.add('btn-coral');
+        demoLastTs = 0;
+        demoRafId = requestAnimationFrame(demoLoop);
+      } else {
+        stopDemo();
+      }
+    }
+
+    function stopDemo() {
+      demoPlaying = false;
+      if (demoRafId) cancelAnimationFrame(demoRafId);
+      if (demoStepRafId) cancelAnimationFrame(demoStepRafId);
+      const btn = document.getElementById('btn-demo-play');
+      if (btn) {
+        btn.textContent = '▶️ 開始跑';
+        btn.classList.remove('btn-coral');
+        btn.classList.add('btn-emerald');
+      }
+    }
+
+    function stepDemo(addMins) {
+      stopDemo();
+      const startMins = demoTotalMinutes;
+      const targetMins = Math.round(demoTotalMinutes / 30) * 30 + addMins;
+      const duration = addMins === 60 ? 9000 : 5000; // 走半圈約 5 秒，走一圈約 9 秒
+      const startTs = performance.now();
+
+      function animateStep(now) {
+        const p = Math.min(1, (now - startTs) / duration);
+        // 平滑緩動，讓孩子清楚看到起跑與停下
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        demoTotalMinutes = startMins + (targetMins - startMins) * ease;
+        renderDemoClock();
+
+        if (p < 1) {
+          demoStepRafId = requestAnimationFrame(animateStep);
+        } else {
+          demoTotalMinutes = targetMins;
+          renderDemoClock();
+          const mins = ((demoTotalMinutes % 720) + 720) % 720;
+          const h = Math.floor(mins / 60) || 12;
+          const m = Math.floor(mins % 60);
+          speak(formatTimeCN(h, m));
+        }
+      }
+      demoStepRafId = requestAnimationFrame(animateStep);
+    }
+
+    function resetDemo() {
+      stopDemo();
+      demoTotalMinutes = 0;
+      renderDemoClock();
+      speak('12 點鐘');
+    }
+
+    /* ==================== 模式 2：時鐘圖鑑 ==================== */
+    function buildMiniClockSVG(hour, isHalf, sizePx = 150) {
+      const hourDeg = ((hour % 12) + (isHalf ? 0.5 : 0)) * 30;
+      const minDeg = isHalf ? 180 : 0;
+      let ticks = '', nums = '';
+
+      for (let i = 0; i < 60; i += 5) {
+        const a = (i * 6 - 90) * Math.PI / 180;
+        ticks += `<line x1="${(100 + 70 * Math.cos(a)).toFixed(1)}" y1="${(100 + 70 * Math.sin(a)).toFixed(1)}" x2="${(100 + 77 * Math.cos(a)).toFixed(1)}" y2="${(100 + 77 * Math.sin(a)).toFixed(1)}" stroke="#2C221E" stroke-width="2.5"/>`;
+      }
+      for (let h = 1; h <= 12; h++) {
+        const a = (h * 30 - 90) * Math.PI / 180;
+        nums += `<text x="${(100 + 57 * Math.cos(a)).toFixed(1)}" y="${(100 + 57 * Math.sin(a) + 5.5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="900" fill="#2C221E">${h}</text>`;
+      }
+
+      let arcSVG = '';
+      if (isHalf && settings.showArc) {
+        const startDeg = (hour % 12) * 30;
+        const path = buildArcPath(100, 100, 67, startDeg, startDeg + 27);
+        arcSVG = `<path d="${path}" fill="none" stroke="#E63946" stroke-width="4.5" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+      }
+
+      return `
+        <svg viewBox="0 0 200 200" style="width:100%; max-width:${sizePx}px; height:auto; display:block; margin:0 auto;">
+          <circle cx="100" cy="100" r="92" fill="#C87236" stroke="#2C221E" stroke-width="4"/>
+          <circle cx="100" cy="100" r="85" fill="#F4A261" stroke="#2C221E" stroke-width="2"/>
+          <circle cx="100" cy="100" r="79" fill="#FFFFFF" stroke="#2C221E" stroke-width="2.8"/>
+          ${ticks}${nums}${arcSVG}
+          <g transform="rotate(${hourDeg} 100 100)">
+            <path d="M 95.5 107 L 95.5 64 L 100 52 L 104.5 64 L 104.5 107 Z" fill="#E63946" stroke="#2C221E" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+          <g transform="rotate(${minDeg} 100 100)">
+            <path d="M 97.2 109 L 97.2 38 L 100 28 L 102.8 38 L 102.8 109 Z" fill="#2563EB" stroke="#2C221E" stroke-width="1.8" stroke-linejoin="round"/>
+          </g>
+          <circle cx="100" cy="100" r="6" fill="#F59E0B" stroke="#2C221E" stroke-width="2.4"/>
+        </svg>
+      `;
+    }
+
+    function switchGalleryTab(tab) {
+      stopMorphAnimation();
+      galleryTab = tab;
+      document.getElementById('gtab-whole').classList.toggle('btn-coral', tab === 'whole');
+      document.getElementById('gtab-half').classList.toggle('btn-coral', tab === 'half');
+      document.getElementById('gtab-morph').classList.toggle('btn-coral', tab === 'morph');
+      renderGalleryContent();
+    }
+
+    function renderGalleryContent() {
+      const grid = document.getElementById('gallery-grid');
+      const morph = document.getElementById('gallery-morph');
+
+      if (galleryTab === 'morph') {
+        grid.classList.add('hidden');
+        morph.classList.remove('hidden');
+        renderMorphSection();
+        return;
+      }
+
+      grid.classList.remove('hidden');
+      morph.classList.add('hidden');
+      const isHalf = galleryTab === 'half';
+      let html = '';
+      for (let h = 1; h <= 12; h++) {
+        html += `
+          <div class="mini-clock-card" onclick="openZoomModal(${h - 1}, ${isHalf})">
+            ${buildMiniClockSVG(h, isHalf, 140)}
+            <div class="mini-clock-label">${formatTimeCN(h, isHalf ? 30 : 0)}</div>
+            <div class="mini-clock-sub">${formatTimeDig(h, isHalf ? 30 : 0)}</div>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function openZoomModal(idx, isHalf) {
+      zoomIndex = idx;
+      zoomIsHalf = isHalf;
+      renderZoomModal();
+      document.getElementById('modal-zoom').classList.remove('hidden');
+      speakZoom();
+    }
+
+    function renderZoomModal() {
+      const h = zoomIndex + 1;
+      const m = zoomIsHalf ? 30 : 0;
+      document.getElementById('zoom-title').textContent = formatTimeCN(h, m);
+      document.getElementById('zoom-sub').textContent = formatTimeDig(h, m);
+      document.getElementById('zoom-svg-wrap').innerHTML = buildMiniClockSVG(h, zoomIsHalf, 280);
+    }
+
+    function stepZoom(delta) {
+      zoomIndex = (zoomIndex + delta + 12) % 12;
+      renderZoomModal();
+      speakZoom();
+    }
+
+    function speakZoom() {
+      speak(formatTimeCN(zoomIndex + 1, zoomIsHalf ? 30 : 0));
+    }
+
+    function closeZoomModal() {
+      document.getElementById('modal-zoom').classList.add('hidden');
+    }
+
+    /* 半點變身比較 */
+    function highlightMorphCard(stepNum) {
+      [1, 2, 3].forEach(n => {
+        const el = document.getElementById(`morph-step-${n}`);
+        if (el) el.classList.toggle('active-lit', n === stepNum);
+      });
+    }
+
+    function jumpMorphStep(stepNum) {
+      stopMorphAnimation();
+      const nh = nextHour(morphHour);
+      highlightMorphCard(stepNum);
+      const statusEl = document.getElementById('morph-status-text');
+      if (stepNum === 1) {
+        setMorphClockHands(morphHour, 0, false);
+        statusEl.textContent = `${morphHour} 點鐘`;
+        speak(`${morphHour}點鐘`);
+      } else if (stepNum === 2) {
+        setMorphClockHands(morphHour, 30, true);
+        statusEl.textContent = `${morphHour} 點半（還沒到 ${nh}）`;
+        speak(`烏龜走過${morphHour}，還沒到${nh}，是${morphHour}點半`);
+      } else {
+        setMorphClockHands(nh, 0, false);
+        statusEl.textContent = `${nh} 點鐘`;
+        speak(`${nh}點鐘`);
+      }
+    }
+
+    function renderMorphSection() {
+      const pills = document.getElementById('morph-hour-pills');
+      let phtml = '';
+      for (let h = 1; h <= 12; h++) {
+        phtml += `<button class="pop-btn hour-pill ${h === morphHour ? 'btn-coral' : ''}" onclick="selectMorphHour(${h})">${h}點</button>`;
+      }
+      pills.innerHTML = phtml;
+
+      const nh = nextHour(morphHour);
+      document.getElementById('morph-card-1').innerHTML = `
+        ${buildMiniClockSVG(morphHour, false, 130)}
+        <div style="font-size:20px; font-weight:900; margin-top:6px;">${morphHour} 點鐘</div>
+      `;
+      document.getElementById('morph-card-2').innerHTML = `
+        ${buildMiniClockSVG(morphHour, true, 130)}
+        <div style="font-size:20px; font-weight:900; margin-top:6px; color:var(--red);">${morphHour} 點半</div>
+      `;
+      document.getElementById('morph-card-3').innerHTML = `
+        ${buildMiniClockSVG(nh, false, 130)}
+        <div style="font-size:20px; font-weight:900; margin-top:6px;">${nh} 點鐘</div>
+      `;
+
+      highlightMorphCard(1);
+      setMorphClockHands(morphHour, 0, false);
+      document.getElementById('morph-status-text').textContent = `${morphHour} 點鐘`;
+    }
+
+    function selectMorphHour(h) {
+      stopMorphAnimation();
+      morphHour = h;
+      renderMorphSection();
+    }
+
+    function setMorphClockHands(h, mins, showArc) {
+      const hourDeg = ((h % 12) + mins / 60) * 30;
+      const minDeg = mins * 6;
+      document.getElementById('morph-hour-hand').setAttribute('transform', `rotate(${hourDeg} 120 120)`);
+      document.getElementById('morph-min-hand').setAttribute('transform', `rotate(${minDeg} 120 120)`);
+      const arcEl = document.getElementById('morph-arc');
+      if (showArc) {
+        const sDeg = (h % 12) * 30;
+        arcEl.setAttribute('d', buildArcPath(120, 120, 82, sDeg, sDeg + 27));
+        arcEl.classList.remove('hidden');
+        arcEl.classList.add('arc-flash');
+      } else {
+        arcEl.classList.add('hidden');
+        arcEl.classList.remove('arc-flash');
+      }
+    }
+
+    function stopMorphAnimation() {
+      morphPlaying = false;
+      if (morphRafId) cancelAnimationFrame(morphRafId);
+      if (morphTimerId) clearTimeout(morphTimerId);
+      const btn = document.getElementById('btn-play-morph');
+      if (btn) btn.disabled = false;
+    }
+
+    function playMorphAnimation() {
+      stopMorphAnimation();
+      morphPlaying = true;
+      const btn = document.getElementById('btn-play-morph');
+      btn.disabled = true;
+      const nh = nextHour(morphHour);
+      const statusEl = document.getElementById('morph-status-text');
+
+      // 步驟 1：亮起第 1 張卡片
+      highlightMorphCard(1);
+      setMorphClockHands(morphHour, 0, false);
+      statusEl.textContent = `${morphHour} 點鐘`;
+      speak(`${morphHour}點鐘`);
+
+      morphTimerId = setTimeout(() => {
+        if (!morphPlaying) return;
+        const start1 = performance.now();
+        const dur1 = 2600;
+
+        function phase1(now) {
+          if (!morphPlaying) return;
+          const p = Math.min(1, (now - start1) / dur1);
+          setMorphClockHands(morphHour, p * 30, false);
+          if (p < 1) {
+            morphRafId = requestAnimationFrame(phase1);
+          } else {
+            // 步驟 2：停在半點 2.4 秒，跳轉亮起第 2 張卡片
+            highlightMorphCard(2);
+            setMorphClockHands(morphHour, 30, true);
+            statusEl.textContent = `${morphHour} 點半（還沒到 ${nh}）`;
+            speak(`烏龜走過${morphHour}，還沒到${nh}，是${morphHour}點半`);
+
+            morphTimerId = setTimeout(() => {
+              if (!morphPlaying) return;
+              const start2 = performance.now();
+              const dur2 = 2600;
+              function phase2(now2) {
+                if (!morphPlaying) return;
+                const p2 = Math.min(1, (now2 - start2) / dur2);
+                setMorphClockHands(morphHour, 30 + p2 * 30, false);
+                if (p2 < 1) {
+                  morphRafId = requestAnimationFrame(phase2);
+                } else {
+                  // 步驟 3：到達下一個整點，跳轉亮起第 3 張卡片
+                  highlightMorphCard(3);
+                  setMorphClockHands(nh, 0, false);
+                  statusEl.textContent = `${nh} 點鐘`;
+                  speak(`${nh}點鐘`);
+                  morphPlaying = false;
+                  btn.disabled = false;
+                }
+              }
+              morphRafId = requestAnimationFrame(phase2);
+            }, 2400);
+          }
+        }
+        morphRafId = requestAnimationFrame(phase1);
+      }, 900);
+    }
+
+    /* ==================== 題庫產生器 ==================== */
+    function generateQuestions(type, count) {
+      let pool = [];
+      if (type === 'whole') {
+        for (let h = 1; h <= 12; h++) pool.push({ h, m: 0 });
+      } else if (type === 'half') {
+        for (let h = 1; h <= 12; h++) pool.push({ h, m: 30 });
+      } else if (type === 'boss') {
+        pool = [
+          { h: 12, m: 0 }, { h: 12, m: 30 }, { h: 6, m: 30 },
+          { h: 12, m: 0 }, { h: 12, m: 30 }, { h: 6, m: 30 },
+          { h: 1, m: 30 }, { h: 11, m: 30 }, { h: 6, m: 0 }, { h: 12, m: 30 }
+        ];
+      } else {
+        for (let h = 1; h <= 12; h++) {
+          pool.push({ h, m: 0 });
+          pool.push({ h, m: 30 });
+        }
+      }
+
+      // 洗牌
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      const result = [];
+      for (let i = 0; i < count; i++) {
+        result.push({ ...pool[i % pool.length] });
+      }
+      return result;
+    }
+
+    function renderStarsBar(state) {
+      const listEl = document.getElementById('stars-list');
+      let html = '';
+      for (let i = 0; i < state.questions.length; i++) {
+        const isDone = state.answeredCorrect[i];
+        const isCur = i === state.index;
+        html += `<span class="star-item ${isDone ? 'done' : ''} ${isCur ? 'current' : ''}">${isDone ? '⭐' : (i + 1)}</span>`;
+      }
+      listEl.innerHTML = html;
+      document.getElementById('round-counter').textContent = `第 ${state.index + 1} / ${state.questions.length} 題`;
+      document.getElementById('practice-tag').classList.toggle('hidden', !state.isDrill);
+    }
+
+    /* ==================== 模式 3：看圖填填看 ==================== */
+    function initQuizKeypad() {
+      const pad = document.getElementById('quiz-keypad');
+      let html = '';
+      for (let n = 1; n <= 12; n++) {
+        html += `<button class="pop-btn keypad-btn" data-num="${n}" onclick="selectQuizHour(${n})">${n}</button>`;
+      }
+      pad.innerHTML = html;
+    }
+
+    function startQuizRound(isDrill, customQuestions = null) {
+      const qs = customQuestions || generateQuestions(settings.questionType, settings.roundLength);
+      quizState = {
+        questions: qs,
+        index: 0,
+        selectedHour: null,
+        selectedMin: null,
+        answeredCorrect: qs.map(() => false),
+        hadWrong: qs.map(() => false),
+        roundMistakes: [],
+        isDrill: !!isDrill,
+        animatingWrong: false
+      };
+      renderCurrentQuiz();
+    }
+
+    function isQuizMixedMode() {
+      if (quizState.isDrill) return true;
+      return settings.questionType === 'mixed' || settings.questionType === 'boss';
+    }
+
+    function renderCurrentQuiz() {
+      const q = quizState.questions[quizState.index];
+      if (!q) return;
+
+      renderStarsBar(quizState);
+
+      const hourDeg = ((q.h % 12) + (q.m === 30 ? 0.5 : 0)) * 30;
+      const minDeg = q.m === 30 ? 180 : 0;
+      setMainClockHands(hourDeg, minDeg);
+      updateHalfArcVisual(q.h, q.m === 30);
+
+      // 焦點圈提示（紅圈短針數字，混合模式加藍圈12或6）
+      const focusLayer = document.getElementById('quiz-focus-layer');
+      focusLayer.innerHTML = '';
+      if (settings.showQuizFocus) {
+        const ha = (q.h * 30 - 90) * Math.PI / 180;
+        const hx = 230 + 95 * Math.cos(ha);
+        const hy = 230 + 95 * Math.sin(ha);
+        let fhtml = `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="22" fill="none" stroke="#E63946" stroke-width="4" stroke-dasharray="6 4"/>`;
+        if (isQuizMixedMode()) {
+          const mNum = q.m === 30 ? 6 : 12;
+          const ma = (mNum * 30 - 90) * Math.PI / 180;
+          const mx = 230 + 95 * Math.cos(ma);
+          const my = 230 + 95 * Math.sin(ma);
+          fhtml += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="22" fill="none" stroke="#2563EB" stroke-width="4" stroke-dasharray="6 4"/>`;
+        }
+        focusLayer.innerHTML = fhtml;
+      }
+
+      const mixed = isQuizMixedMode();
+      document.getElementById('quiz-mixed-min-row').classList.toggle('hidden', !mixed);
+
+      const blankEl = document.getElementById('quiz-blank-hour');
+      const unitEl = document.getElementById('quiz-unit-text');
+      const fb = document.getElementById('quiz-feedback');
+
+      if (quizState.answeredCorrect[quizState.index]) {
+        blankEl.textContent = q.h;
+        blankEl.className = 'blank-box correct';
+        unitEl.textContent = q.m === 30 ? '點半' : '點鐘';
+        fb.textContent = `🎉 答對了！現在是 ${formatTimeCN(q.h, q.m)}！`;
+        fb.className = 'feedback-banner ok';
+      } else {
+        blankEl.textContent = quizState.selectedHour !== null ? quizState.selectedHour : '?';
+        blankEl.className = quizState.selectedHour !== null ? 'blank-box filled' : 'blank-box';
+        if (mixed) {
+          unitEl.textContent = quizState.selectedMin === null ? '點 ？' : (quizState.selectedMin === 30 ? '點半' : '點鐘');
+        } else {
+          unitEl.textContent = q.m === 30 ? '點半' : '點鐘';
+        }
+        fb.textContent = mixed ? '請選「數字」和「點鐘 / 點半」喔！' : '請點選上面的數字回答喔！';
+        fb.className = 'feedback-banner';
+      }
+
+      document.querySelectorAll('#quiz-keypad .keypad-btn').forEach(btn => {
+        btn.classList.toggle('selected', Number(btn.dataset.num) === quizState.selectedHour);
+      });
+      document.getElementById('btn-min-00').classList.toggle('selected', quizState.selectedMin === 0);
+      document.getElementById('btn-min-30').classList.toggle('selected', quizState.selectedMin === 30);
+
+      document.getElementById('btn-quiz-prev').disabled = quizState.index === 0;
+      document.getElementById('btn-quiz-next').textContent =
+        quizState.index === quizState.questions.length - 1 ? '完成闖關 🏆' : '下題 ▶';
+    }
+
+    function selectQuizHour(num) {
+      if (quizState.answeredCorrect[quizState.index] || quizState.animatingWrong) return;
+      quizState.selectedHour = num;
+      if (!isQuizMixedMode()) {
+        quizState.selectedMin = quizState.questions[quizState.index].m;
+        checkQuizAnswer();
+      } else {
+        renderCurrentQuiz();
+        if (quizState.selectedMin !== null) checkQuizAnswer();
+      }
+    }
+
+    function selectQuizMin(m) {
+      if (quizState.answeredCorrect[quizState.index] || quizState.animatingWrong) return;
+      quizState.selectedMin = m;
+      renderCurrentQuiz();
+      if (quizState.selectedHour !== null) checkQuizAnswer();
+    }
+
+    function checkQuizAnswer() {
+      const q = quizState.questions[quizState.index];
+      const uH = quizState.selectedHour;
+      const uM = quizState.selectedMin;
+      const fb = document.getElementById('quiz-feedback');
+
+      if (uH === q.h && uM === q.m) {
+        quizState.answeredCorrect[quizState.index] = true;
+        renderCurrentQuiz();
+        speak(`答對了！現在是${formatTimeCN(q.h, q.m)}`);
+      } else {
+        quizState.hadWrong[quizState.index] = true;
+        const errTag = classifyError('quiz', q.h, q.m, uH, uM);
+        recordMistake('看圖填填看', q.h, q.m, formatTimeCN(uH, uM), errTag);
+        if (!quizState.roundMistakes.some(x => x.h === q.h && x.m === q.m)) {
+          quizState.roundMistakes.push({ h: q.h, m: q.m });
+        }
+
+        const blankEl = document.getElementById('quiz-blank-hour');
+        blankEl.textContent = uH;
+        blankEl.className = 'blank-box wrong';
+        fb.className = 'feedback-banner try';
+
+        // 清除本次選項，方便學生直接重選
+        quizState.selectedHour = null;
+        if (isQuizMixedMode()) quizState.selectedMin = null;
+
+        if (uM !== q.m) {
+          const tip = q.m === 30
+            ? '💡 看看藍兔子！它指著 6，所以是「點半」喔！'
+            : '💡 看看藍兔子！它指著 12，所以是「點鐘」喔！';
+          fb.textContent = tip;
+          speak(q.m === 30 ? '藍兔子指著6，是幾點半喔，再試一次' : '藍兔子指著12，是幾點鐘喔，再試一次');
+        } else if (q.m === 30) {
+          const nh = nextHour(q.h);
+          fb.textContent = `💡 紅烏龜剛走過 ${q.h}，還沒到 ${nh} 喔！再看一次！`;
+          speak(`紅烏龜走過${q.h}，還沒到${nh}，再試一次`);
+          playQuizHalfWrongAnim(q.h);
+        } else {
+          fb.textContent = `💡 再看仔細一點，紅烏龜正指著哪一個數字呢？`;
+          speak('再看仔細一點，紅烏龜指著哪一個數字呢');
+        }
+      }
+    }
+
+    // 半點答錯專屬動畫：紅烏龜退回原數字再慢慢爬到中間並閃爍紅弧線
+    function playQuizHalfWrongAnim(hour) {
+      quizState.animatingWrong = true;
+      updateHalfArcVisual(hour, true, true);
+      const startDeg = (hour % 12) * 30;
+      const endDeg = startDeg + 15;
+      const startTs = performance.now();
+      const duration = 1400;
+
+      function step(now) {
+        const p = Math.min(1, (now - startTs) / duration);
+        setMainClockHands(startDeg + (endDeg - startDeg) * p, 180);
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          quizState.animatingWrong = false;
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function speakCurrentQuiz() {
+      const q = quizState.questions[quizState.index];
+      if (!q) return;
+      speak('看圖填填看，現在是幾點呢？');
+    }
+
+    function prevQuizQuestion() {
+      if (quizState.index > 0) {
+        quizState.index--;
+        quizState.selectedHour = null;
+        quizState.selectedMin = null;
+        renderCurrentQuiz();
+      }
+    }
+
+    function nextQuizQuestion() {
+      if (!quizState.answeredCorrect[quizState.index]) {
+        showToast('💡 先答對這一題再往下一題喔！');
+        return;
+      }
+      if (quizState.index < quizState.questions.length - 1) {
+        quizState.index++;
+        quizState.selectedHour = null;
+        quizState.selectedMin = null;
+        renderCurrentQuiz();
+      } else {
+        showCelebration(quizState);
+      }
+    }
+
+    /* ==================== 模式 4：撥撥看指針 ==================== */
+    function startSetRound(isDrill, customQuestions = null) {
+      const qs = customQuestions || generateQuestions(settings.questionType, settings.roundLength);
+      setState = {
+        questions: qs,
+        index: 0,
+        step: 1,
+        placedMin: null,
+        placedHour: null,
+        answeredCorrect: qs.map(() => false),
+        hadWrong: qs.map(() => false),
+        roundMistakes: [],
+        isDrill: !!isDrill
+      };
+      renderCurrentSet();
+    }
+
+    function renderCurrentSet() {
+      const q = setState.questions[setState.index];
+      if (!q) return;
+
+      renderStarsBar(setState);
+
+      document.getElementById('set-target-cn').textContent = formatTimeCN(q.h, q.m);
+      document.getElementById('set-target-dig').textContent = formatTimeDig(q.h, q.m);
+
+      // 更新指針顯示狀態
+      const minHand = document.getElementById('minute-hand');
+      const hourHand = document.getElementById('hour-hand');
+
+      if (setState.placedMin !== null) {
+        minHand.style.opacity = '1';
+        minHand.setAttribute('transform', `rotate(${setState.placedMin === 30 ? 180 : 0} 230 230)`);
+      } else {
+        minHand.style.opacity = '0.18';
+        minHand.setAttribute('transform', 'rotate(0 230 230)');
+      }
+
+      if (setState.placedHour !== null) {
+        hourHand.style.opacity = '1';
+        const hDeg = ((setState.placedHour % 12) + (q.m === 30 ? 0.5 : 0)) * 30;
+        hourHand.setAttribute('transform', `rotate(${hDeg} 230 230)`);
+      } else {
+        hourHand.style.opacity = '0.18';
+        hourHand.setAttribute('transform', 'rotate(0 230 230)');
+      }
+
+      updateHalfArcVisual(q.h, q.m === 30 && setState.step === 2);
+
+      // 更新步驟指示
+      const pill1 = document.getElementById('step-pill-1');
+      const pill2 = document.getElementById('step-pill-2');
+      const fb = document.getElementById('set-feedback');
+
+      if (setState.answeredCorrect[setState.index]) {
+        pill1.className = 'step-pill done';
+        pill2.className = 'step-pill done';
+        fb.className = 'feedback-banner ok';
+        fb.textContent = `🎉 太棒了！你成功撥出 ${formatTimeCN(q.h, q.m)}！`;
+      } else if (setState.step === 1) {
+        pill1.className = 'step-pill active-min';
+        pill2.className = 'step-pill';
+        fb.className = 'feedback-banner';
+        fb.textContent = '請在左邊時鐘上，點選藍長針要指的地方！';
+      } else {
+        pill1.className = 'step-pill done';
+        pill2.className = 'step-pill active-hour';
+        fb.className = 'feedback-banner';
+        fb.textContent = q.m === 30
+          ? '做得好！接著請點選紅短針要停的「中間位置」！'
+          : '做得好！接著請點選紅短針要指的數字！';
+      }
+
+      document.getElementById('btn-set-next').textContent =
+        setState.index === setState.questions.length - 1 ? '完成闖關 🏆' : '下題 ▶';
+
+      renderSetHotspots(q);
+    }
+
+    function renderSetHotspots(q) {
+      const layer = document.getElementById('set-hotspots-layer');
+      layer.innerHTML = '';
+      if (setState.answeredCorrect[setState.index]) return;
+
+      let html = '';
+
+      if (setState.step === 1) {
+        // 步驟 1：放藍分針（12 = 0分，6 = 30分）
+        const targetNum = q.m === 30 ? 6 : 12;
+        // 若關閉藍針提示，1~12 全出現中性圓圈（純評量）；若有提示則顯示 12 與 6 並高亮目標
+        const candidates = settings.showSetMinHint ? [12, 6] : [1,2,3,4,5,6,7,8,9,10,11,12];
+        candidates.forEach(num => {
+          const a = (num * 30 - 90) * Math.PI / 180;
+          const x = 230 + 95 * Math.cos(a);
+          const y = 230 + 95 * Math.sin(a);
+          const isHint = settings.showSetMinHint && num === targetNum;
+          const stroke = isHint ? '#2563EB' : '#8C7A6B';
+          const fill = isHint ? 'rgba(37, 99, 235, 0.22)' : 'rgba(255, 255, 255, 0.08)';
+          const sw = isHint ? 4.5 : 2.5;
+          const dash = isHint ? '6 4' : '4 4';
+          html += `
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="22"
+              fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dash}"
+              style="cursor:pointer;" onclick="handleSetMinClick(${num})" />
+          `;
+        });
+      } else if (setState.step === 2) {
+        // 步驟 2：放紅時針（整點只出現 1~12 整點圈；半點只出現兩數中間的半點圈）
+        for (let h = 1; h <= 12; h++) {
+          const deg = q.m === 30 ? (h * 30 + 15) : (h * 30);
+          const a = (deg - 90) * Math.PI / 180;
+          const r = q.m === 30 ? 86 : 95;
+          const x = 230 + r * Math.cos(a);
+          const y = 230 + r * Math.sin(a);
+          const isHint = settings.showSetHourHint && h === q.h;
+          const stroke = isHint ? '#E63946' : '#8C7A6B';
+          const fill = isHint ? 'rgba(230, 57, 70, 0.22)' : 'rgba(255, 255, 255, 0.12)';
+          const sw = isHint ? 4.5 : 2.5;
+          const dash = isHint ? '6 4' : '4 4';
+          html += `
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${q.m === 30 ? 17 : 21}"
+              fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dash}"
+              style="cursor:pointer;" onclick="handleSetHourClick(${h})" />
+          `;
+        }
+      }
+
+      layer.innerHTML = html;
+    }
+
+    function handleSetMinClick(clickedNum) {
+      const q = setState.questions[setState.index];
+      const fb = document.getElementById('set-feedback');
+      const targetNum = q.m === 30 ? 6 : 12;
+
+      if (clickedNum === targetNum) {
+        setState.placedMin = q.m;
+        setState.step = 2;
+        renderCurrentSet();
+        speak(q.m === 30 ? '對了！接著放紅烏龜' : '對了！接著放紅烏龜');
+      } else {
+        setState.hadWrong[setState.index] = true;
+        recordMistake('撥撥看指針', q.h, q.m, `分針點到 ${clickedNum}`, '分針位置錯誤');
+        if (!setState.roundMistakes.some(x => x.h === q.h && x.m === q.m)) {
+          setState.roundMistakes.push({ h: q.h, m: q.m });
+        }
+        fb.className = 'feedback-banner try';
+        fb.textContent = q.m === 30
+          ? '💡 幾點半，藍兔子要指著 6 喔！再試一次！'
+          : '💡 幾點鐘，藍兔子要指著 12 喔！再試一次！';
+        speak(q.m === 30 ? '幾點半，藍兔子要指著6喔' : '幾點鐘，藍兔子要指著12喔');
+      }
+    }
+
+    function handleSetHourClick(h) {
+      const q = setState.questions[setState.index];
+      const fb = document.getElementById('set-feedback');
+
+      if (h === q.h) {
+        setState.placedHour = h;
+        setState.answeredCorrect[setState.index] = true;
+        renderCurrentSet();
+        speak(`太棒了！這是${formatTimeCN(q.h, q.m)}`);
+      } else {
+        setState.hadWrong[setState.index] = true;
+        recordMistake('撥撥看指針', q.h, q.m, `時針點到 ${h}`, '時針位置錯誤');
+        if (!setState.roundMistakes.some(x => x.h === q.h && x.m === q.m)) {
+          setState.roundMistakes.push({ h: q.h, m: q.m });
+        }
+        fb.className = 'feedback-banner try';
+        fb.textContent = q.m === 30
+          ? `💡 ${q.h} 點半，紅烏龜要在 ${q.h} 和 ${nextHour(q.h)} 的中間喔！`
+          : `💡 ${q.h} 點鐘，紅烏龜要指著 ${q.h} 喔！`;
+        speak(q.m === 30 ? `${q.h}點半，紅烏龜要在${q.h}和${nextHour(q.h)}的中間喔` : `${q.h}點鐘，紅烏龜要指著${q.h}喔`);
+      }
+    }
+
+    function resetCurrentSetHands() {
+      setState.step = 1;
+      setState.placedMin = null;
+      setState.placedHour = null;
+      setState.answeredCorrect[setState.index] = false;
+      renderCurrentSet();
+    }
+
+    function speakCurrentSet() {
+      const q = setState.questions[setState.index];
+      if (q) speak(`請撥出${formatTimeCN(q.h, q.m)}`);
+    }
+
+    function nextSetQuestion() {
+      if (!setState.answeredCorrect[setState.index]) {
+        showToast('💡 先撥對這一題再往下一題喔！');
+        return;
+      }
+      if (setState.index < setState.questions.length - 1) {
+        setState.index++;
+        setState.step = 1;
+        setState.placedMin = null;
+        setState.placedHour = null;
+        renderCurrentSet();
+      } else {
+        showCelebration(setState);
+      }
+    }
+
+    /* ==================== 完成慶祝彈窗 ==================== */
+    function showCelebration(state) {
+      const total = state.questions.length;
+      const firstTryOk = state.hadWrong.filter(w => !w).length;
+      const rate = Math.round((firstTryOk / total) * 100);
+
+      document.getElementById('celebrate-stats').textContent =
+        `完成 ${total} 題！首次答對：${firstTryOk} / ${total} 題（正確率 ${rate}%）`;
+
+      const drillBtn = document.getElementById('btn-celebrate-drill');
+      drillBtn.classList.toggle('hidden', state.roundMistakes.length === 0);
+
+      document.getElementById('modal-celebrate').classList.remove('hidden');
+      speak('老師，我完成了！');
+    }
+
+    function restartCurrentPractice() {
+      document.getElementById('modal-celebrate').classList.add('hidden');
+      if (currentMode === 'quiz') startQuizRound(false);
+      else if (currentMode === 'set') startSetRound(false);
+    }
+
+    function drillRoundMistakes() {
+      document.getElementById('modal-celebrate').classList.add('hidden');
+      if (currentMode === 'quiz') {
+        startQuizRound(true, [...quizState.roundMistakes]);
+      } else if (currentMode === 'set') {
+        startSetRound(true, [...setState.roundMistakes]);
+      }
+    }
+
+    /* ==================== 錯題紀錄系統 ==================== */
+    function classifyError(mode, targetH, targetM, userH, userM) {
+      if (targetM !== userM) return '整點半點混淆';
+      if (targetM === 30 && userH === nextHour(targetH)) return '半點多報1小時';
+      if (targetH === 12 && targetM === 0) return '12點整易錯';
+      return '時針報讀錯誤';
+    }
+
+    function recordMistake(modeName, h, m, userAns, tag) {
+      const list = loadMistakes();
+      const now = new Date();
+      const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      list.unshift({
+        id: Date.now() + Math.random(),
+        date: timeStr,
+        mode: modeName,
+        h,
+        m,
+        target: formatTimeCN(h, m),
+        userAns,
+        tag
+      });
+      saveMistakes(list.slice(0, 60));
+    }
+
+    function updateMistakeBadge() {
+      const count = loadMistakes().length;
+      const badge = document.getElementById('mistake-badge');
+      badge.textContent = count;
+      badge.classList.toggle('hidden', count === 0);
+    }
+
+    function openMistakeModal() {
+      renderMistakeModal();
+      document.getElementById('modal-mistakes').classList.remove('hidden');
+    }
+
+    function closeMistakeModal() {
+      document.getElementById('modal-mistakes').classList.add('hidden');
+    }
+
+    function renderMistakeModal() {
+      const list = loadMistakes();
+      const sumEl = document.getElementById('mistake-summary');
+      const listEl = document.getElementById('mistake-list');
+
+      if (list.length === 0) {
+        sumEl.textContent = '🎉 目前沒有錯題紀錄，表現很棒喔！';
+        listEl.innerHTML = '';
+        return;
+      }
+
+      const tagCounts = {};
+      list.forEach(item => { tagCounts[item.tag] = (tagCounts[item.tag] || 0) + 1; });
+      const topTag = Object.entries(tagCounts).sort((a, b) => b[1] - a[1])[0];
+      sumEl.textContent = `共累積 ${list.length} 筆錯題 ｜ 最常見類型：「${topTag[0]}」（${topTag[1]} 次）`;
+
+      listEl.innerHTML = list.map((item, idx) => `
+        <div class="mistake-item">
+          <div style="font-size:14px; font-weight:800; line-height:1.5;">
+            <div>
+              <strong>${item.target}</strong> (${item.mode})
+              <span class="mistake-tag">${item.tag}</span>
+            </div>
+            <div style="color:var(--ink-soft); font-size:13px;">
+              學生作答：${item.userAns} ｜ ${item.date}
+            </div>
+          </div>
+          <button class="pop-btn tool-btn" style="padding:4px 8px; font-size:12px;" onclick="deleteMistake(${idx})">刪除</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteMistake(idx) {
+      const list = loadMistakes();
+      list.splice(idx, 1);
+      saveMistakes(list);
+      renderMistakeModal();
+    }
+
+    function clearAllMistakes() {
+      saveMistakes([]);
+      renderMistakeModal();
+      showToast('🗑️ 已清空所有錯題紀錄');
+    }
+
+    function startMistakeDrill(targetMode) {
+      const list = loadMistakes();
+      if (list.length === 0) {
+        showToast('目前沒有錯題可以特訓喔！');
+        return;
+      }
+      // 去除重複時間
+      const unique = [];
+      list.forEach(item => {
+        if (!unique.some(u => u.h === item.h && u.m === item.m)) {
+          unique.push({ h: item.h, m: item.m });
+        }
+      });
+      closeMistakeModal();
+      switchMode(targetMode);
+      if (targetMode === 'quiz') startQuizRound(true, unique.slice(0, 10));
+      else startSetRound(true, unique.slice(0, 10));
+      showToast(`🎯 已開啟錯題特訓（共 ${Math.min(unique.length, 10)} 題）`);
+    }
+
+    function copyMistakesForIEP() {
+      const list = loadMistakes();
+      if (list.length === 0) {
+        showToast('目前沒有紀錄可複製喔！');
+        return;
+      }
+      const lines = ['【龜兔賽跑看時鐘 - IEP 錯題觀察紀錄】'];
+      list.forEach((it, i) => {
+        lines.push(`${i + 1}. [${it.date}] ${it.mode}｜題目：${it.target}｜作答：${it.userAns}｜類型：${it.tag}`);
+      });
+      const text = lines.join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 已複製紀錄，可直接貼到 IEP 或 Notion！');
+      } catch (e) {
+        showToast('複製失敗，請手動截圖保存');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ==================== 老師設定抽屜 ==================== */
+    function openSettingsModal() {
+      syncSettingsUI();
+      document.getElementById('modal-settings').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('modal-settings').classList.add('hidden');
+    }
+
+    function syncSettingsUI() {
+      ['whole', 'half', 'mixed', 'boss'].forEach(t => {
+        document.getElementById(`qtype-${t}`).classList.toggle('btn-coral', settings.questionType === t);
+      });
+      [5, 8, 10].forEach(n => {
+        document.getElementById(`qlen-${n}`).classList.toggle('btn-coral', settings.roundLength === n);
+      });
+      document.getElementById('chk-outer').checked = settings.showOuterLabels;
+      document.getElementById('chk-arc').checked = settings.showArc;
+      document.getElementById('chk-legend').checked = settings.showLegend;
+      document.getElementById('chk-focus').checked = settings.showQuizFocus;
+      document.getElementById('chk-set-min').checked = settings.showSetMinHint;
+      document.getElementById('chk-set-hour').checked = settings.showSetHourHint;
+    }
+
+    function applyPreset(preset) {
+      const on = preset === 'teach';
+      settings.showOuterLabels = on;
+      settings.showArc = on;
+      settings.showLegend = on;
+      settings.showQuizFocus = on;
+      settings.showSetMinHint = on;
+      settings.showSetHourHint = on;
+      syncSettingsUI();
+      applyScaffoldVisibility();
+      showToast(on ? '✨ 已開啟全部視覺提示（教學期）' : '🚫 已關閉全部提示（純評量模式）');
+    }
+
+    function setQuestionType(t) {
+      settings.questionType = t;
+      syncSettingsUI();
+      if (currentMode === 'quiz') startQuizRound(false);
+      if (currentMode === 'set') startSetRound(false);
+    }
+
+    function setRoundLength(n) {
+      settings.roundLength = n;
+      syncSettingsUI();
+      if (currentMode === 'quiz') startQuizRound(false);
+      if (currentMode === 'set') startSetRound(false);
+    }
+
+    function updateSetting(key, val) {
+      settings[key] = val;
+      applyScaffoldVisibility();
+    }
+
+    /* ==================== 白板筆畫記系統 ==================== */
+    const wbCanvas = document.getElementById('whiteboard-canvas');
+    const wbCtx = wbCanvas.getContext('2d');
+    let penActive = false;
+    let penDrawing = false;
+    let penColor = '#E63946';
+    let penSize = 9;
+    let penStrokes = [];
+    let currentStroke = null;
+
+    function resizeWhiteboard() {
+      wbCanvas.width = window.innerWidth;
+      wbCanvas.height = window.innerHeight;
+      redrawWhiteboard();
+    }
+
+    function redrawWhiteboard() {
+      wbCtx.clearRect(0, 0, wbCanvas.width, wbCanvas.height);
+      wbCtx.lineCap = 'round';
+      wbCtx.lineJoin = 'round';
+      penStrokes.forEach(s => {
+        if (s.points.length < 2) return;
+        wbCtx.strokeStyle = s.color;
+        wbCtx.lineWidth = s.size;
+        wbCtx.beginPath();
+        wbCtx.moveTo(s.points[0].x, s.points[0].y);
+        for (let i = 1; i < s.points.length; i++) {
+          wbCtx.lineTo(s.points[i].x, s.points[i].y);
+        }
+        wbCtx.stroke();
+      });
+    }
+
+    function togglePenToolbar() {
+      penActive = !penActive;
+      document.getElementById('pen-toolbar').classList.toggle('hidden', !penActive);
+      wbCanvas.classList.toggle('drawing-active', penActive);
+      document.getElementById('btn-pen').classList.toggle('btn-emerald', penActive);
+    }
+
+    function finishPenMode() {
+      penActive = false;
+      document.getElementById('pen-toolbar').classList.add('hidden');
+      wbCanvas.classList.remove('drawing-active');
+      document.getElementById('btn-pen').classList.remove('btn-emerald');
+      showToast('✅ 筆跡已保留，現在可以點擊畫面操作！');
+    }
+
+    function setPenColor(c) {
+      penColor = c;
+      document.querySelectorAll('.pen-color-dot').forEach(d => {
+        d.classList.toggle('active', d.dataset.color === c);
+      });
+    }
+
+    function setPenSize(sz) {
+      penSize = sz;
+      document.getElementById('btn-pen-thin').classList.toggle('btn-coral', sz === 4);
+      document.getElementById('btn-pen-thick').classList.toggle('btn-coral', sz === 9);
+    }
+
+    function undoPen() {
+      penStrokes.pop();
+      redrawWhiteboard();
+    }
+
+    function clearPen() {
+      penStrokes = [];
+      redrawWhiteboard();
+    }
+
+    function getCanvasPoint(e) {
+      const t = e.touches ? e.touches[0] : e;
+      return { x: t.clientX, y: t.clientY };
+    }
+
+    function startStroke(e) {
+      if (!penActive) return;
+      e.preventDefault();
+      penDrawing = true;
+      const pt = getCanvasPoint(e);
+      currentStroke = { color: penColor, size: penSize, points: [pt] };
+      penStrokes.push(currentStroke);
+    }
+
+    function moveStroke(e) {
+      if (!penDrawing || !currentStroke) return;
+      e.preventDefault();
+      const pt = getCanvasPoint(e);
+      currentStroke.points.push(pt);
+      redrawWhiteboard();
+    }
+
+    function endStroke() {
+      penDrawing = false;
+      currentStroke = null;
+    }
+
+    wbCanvas.addEventListener('mousedown', startStroke);
+    wbCanvas.addEventListener('mousemove', moveStroke);
+    window.addEventListener('mouseup', endStroke);
+    wbCanvas.addEventListener('touchstart', startStroke, { passive: false });
+    wbCanvas.addEventListener('touchmove', moveStroke, { passive: false });
+    window.addEventListener('touchend', endStroke);
+    window.addEventListener('resize', resizeWhiteboard);
+
+    /* ==================== 啟動初始化 ==================== */
+    function initApp() {
+      resizeWhiteboard();
+      initClockFaces();
+      initQuizKeypad();
+      loadMistakes();
+      updateMistakeBadge();
+      syncSettingsUI();
+      applyScaffoldVisibility();
+      switchMode('demo');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
